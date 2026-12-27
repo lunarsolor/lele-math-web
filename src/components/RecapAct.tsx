@@ -29,18 +29,18 @@ export const RecapAct: React.FC<RecapActProps> = ({
     onUnlockMedal();
     audioManager.playClip(
       lesson.medalAudio,
-      `recap:medal`,
+      `recap:${lesson.id}:medal`,
       `恭喜你通关啦！点亮了${lesson.medalTitle}勋章！`
     );
     return () => {
       audioManager.stopVoice();
     };
-  }, []);
+  }, [lesson.id]);
 
   const playSong = () => {
     audioManager.playClip(
       lesson.songAudio,
-      'recap:song',
+      `recap:${lesson.id}:song`,
       lesson.songLines.map((l) => stripRuby(l.rubyText)).join('')
     );
   };
@@ -52,12 +52,19 @@ export const RecapAct: React.FC<RecapActProps> = ({
         style={{ backgroundImage: `url(${assetUrl(lesson.recapBackground)})` }}
       >
         <div className="recap-banner-overlay" />
-        <div className="recap-characters">
-          <img src={assetUrl('sprites/lele_cheer.png')} alt="乐乐欢呼" className="recap-sprite left" />
-          <div className="recap-medal-wrap float-gentle">
-            <MedalBadgeSvg size={118} unlocked />
+        <div className="recap-characters trio">
+          <div className="recap-duo-left">
+            <img src={assetUrl('sprites/lele_cheer.png')} alt="乐乐欢呼" className="recap-sprite duo" />
+            <img src={assetUrl('sprites/duoduo_cheer.png')} alt="朵朵欢呼" className="recap-sprite duo duoduo" />
           </div>
-          <img src={assetUrl('sprites/gauss_cheer.png')} alt="高斯哥哥欢呼" className="recap-sprite right" />
+          <div className="recap-medal-wrap float-gentle">
+            <MedalBadgeSvg size={104} unlocked symbol={lesson.medalSymbol} />
+          </div>
+          <img
+            src={assetUrl(`sprites/${lesson.masterSpritePrefix}_cheer.png`)}
+            alt="大师欢呼"
+            className="recap-sprite master"
+          />
         </div>
         <div className="recap-title-card">
           <div className="medal-kicker">
@@ -80,7 +87,7 @@ export const RecapAct: React.FC<RecapActProps> = ({
 
       <section className="song-card">
         <div className="song-header">
-          <h3>《凑十歌》</h3>
+          <h3>{lesson.songTitle}</h3>
           <button type="button" className="mini-replay-btn big" onClick={playSong}>
             <Volume2 size={17} /> 听儿歌伴读
           </button>

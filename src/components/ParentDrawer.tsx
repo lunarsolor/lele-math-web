@@ -24,7 +24,7 @@ export const ParentDrawer: React.FC<ParentDrawerProps> = ({
         <div className="drawer-header">
           <div>
             <h3>家长陪学卡</h3>
-            <p>第 1 课 · 凑十法与 20 以内进位加法</p>
+            <p>{guide.lessonLabel}</p>
           </div>
           <button type="button" className="icon-circle-btn" onClick={onClose} aria-label="关闭家长陪学卡">
             <X size={20} />
@@ -45,9 +45,9 @@ export const ParentDrawer: React.FC<ParentDrawerProps> = ({
             </div>
             <p>{guide.keyTip}</p>
             <div className="friend-pairs-row">
-              {guide.friendPairs.map(([a, b]) => (
-                <span key={`${a}-${b}`} className="pair-pill">
-                  {a} + {b} = 10
+              {guide.quickPills.map((pill) => (
+                <span key={pill} className="pair-pill">
+                  {pill}
                 </span>
               ))}
             </div>

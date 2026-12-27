@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { LESSONS } from './data/lesson01';
+import { DEFAULT_LESSON_ID, LESSONS } from './data';
 import type { ActId, ProgressState } from './types/course';
 import {
   getLessonProgress,
@@ -16,6 +16,7 @@ import { CourseMap } from './components/CourseMap';
 import { LessonShell } from './components/LessonShell';
 import { StoryAct } from './components/StoryAct';
 import { PlaygroundAct } from './components/PlaygroundAct';
+import { ZeroPlaygroundAct } from './components/ZeroPlaygroundAct';
 import { QuizAct } from './components/QuizAct';
 import { RecapAct } from './components/RecapAct';
 import { ParentDrawer } from './components/ParentDrawer';
@@ -27,7 +28,10 @@ export const App: React.FC = () => {
   const [activeAct, setActiveAct] = useState<ActId>('story');
   const [showParent, setShowParent] = useState(false);
 
-  const activeLesson = activeLessonId ? LESSONS[activeLessonId] : LESSONS.lesson01;
+  const activeLesson =
+    activeLessonId && LESSONS[activeLessonId]
+      ? LESSONS[activeLessonId]
+      : LESSONS[DEFAULT_LESSON_ID];
   const lessonProg = getLessonProgress(progress, activeLesson.id);
 
   useEffect(() => {
@@ -103,15 +107,16 @@ export const App: React.FC = () => {
     setAuthed(false);
   };
 
+  const explainTitle =
+    activeLesson.masterSpritePrefix === 'brahma'
+      ? '婆罗摩笈多爷爷小黑板'
+      : '高斯哥哥小黑板';
+
   return (
     <div className="viewport-backdrop">
       <div className="phone-frame">
         {!authed ? (
-          <LoginGate
-            onSuccess={() => {
-              setAuthed(true);
-            }}
-          />
+          <LoginGate onSuccess={() => setAuthed(true)} />
         ) : !activeLessonId ? (
           <CourseMap
             progress={progress}
@@ -122,6 +127,7 @@ export const App: React.FC = () => {
           />
         ) : (
           <LessonShell
+            title={activeLesson.shortTitle}
             activeAct={activeAct}
             showPinyin={progress.pinyinEnabled}
             muted={progress.muted}
@@ -133,28 +139,45 @@ export const App: React.FC = () => {
           >
             {activeAct === 'story' && (
               <StoryAct
+                key={`${activeLesson.id}-story`}
                 pages={activeLesson.storyPages}
+                masterSpritePrefix={activeLesson.masterSpritePrefix}
+                masterLabel={activeLesson.masterName}
+                nextActLabel={activeLesson.labType === 'zero_lab' ? '去玩 0 的实验' : '去玩十格教具'}
                 showPinyin={progress.pinyinEnabled}
                 onFinish={() => handleSelectAct('lab')}
               />
             )}
-            {activeAct === 'lab' && (
-              <PlaygroundAct
-                rounds={activeLesson.labRounds}
-                showPinyin={progress.pinyinEnabled}
-                onFinish={() => handleSelectAct('quiz')}
-              />
-            )}
+            {activeAct === 'lab' &&
+              (activeLesson.labType === 'zero_lab' ? (
+                <ZeroPlaygroundAct
+                  key={`${activeLesson.id}-zlab`}
+                  rounds={activeLesson.labRounds}
+                  showPinyin={progress.pinyinEnabled}
+                  onFinish={() => handleSelectAct('quiz')}
+                />
+              ) : (
+                <PlaygroundAct
+                  key={`${activeLesson.id}-lab`}
+                  rounds={activeLesson.labRounds}
+                  showPinyin={progress.pinyinEnabled}
+                  onFinish={() => handleSelectAct('quiz')}
+                />
+              ))}
             {activeAct === 'quiz' && (
               <QuizAct
+                key={`${activeLesson.id}-quiz`}
                 items={activeLesson.quizItems}
                 praiseClips={activeLesson.praiseClips}
+                masterSpritePrefix={activeLesson.masterSpritePrefix}
+                explainTitle={explainTitle}
                 showPinyin={progress.pinyinEnabled}
                 onComplete={handleQuizComplete}
               />
             )}
             {activeAct === 'recap' && (
               <RecapAct
+                key={`${activeLesson.id}-recap`}
                 lesson={activeLesson}
                 stars={Math.max(3, lessonProg.stars)}
                 showPinyin={progress.pinyinEnabled}

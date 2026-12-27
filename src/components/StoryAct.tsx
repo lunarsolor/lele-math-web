@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Volume2, Sparkles } from 'lucide-react';
-import type { StoryPage } from '../types/course';
+import type { MasterPrefix, SpeakerId, StoryPage } from '../types/course';
 import { RubyText, stripRuby } from './RubyText';
 import { audioManager } from '../lib/audioManager';
 import { assetUrl } from '../lib/assets';
@@ -8,18 +8,44 @@ import { sfx } from '../lib/sfx';
 
 interface StoryActProps {
   pages: StoryPage[];
+  masterSpritePrefix: MasterPrefix;
+  masterLabel: string;
+  nextActLabel: string;
   showPinyin: boolean;
   onFinish: () => void;
 }
 
-export const StoryAct: React.FC<StoryActProps> = ({ pages, showPinyin, onFinish }) => {
+function speakerClass(speaker: SpeakerId): string {
+  switch (speaker) {
+    case 'lele':
+      return 'spk-lele';
+    case 'duoduo':
+      return 'spk-duoduo';
+    case 'brahma':
+      return 'spk-brahma';
+    case 'gauss':
+      return 'spk-gauss';
+    default:
+      return 'spk-narrator';
+  }
+}
+
+export const StoryAct: React.FC<StoryActProps> = ({
+  pages,
+  masterSpritePrefix,
+  masterLabel,
+  nextActLabel,
+  showPinyin,
+  onFinish,
+}) => {
   const [pageIdx, setPageIdx] = useState(0);
   const [activeLineIdx, setActiveLineIdx] = useState(0);
   const [playingKey, setPlayingKey] = useState<string | null>(null);
   const [sparkles, setSparkles] = useState<Array<{ id: number; x: number; y: number }>>([]);
 
-  const page = pages[pageIdx];
+  const page = pages[pageIdx] ?? pages[0];
   const currentLine = page.lines[activeLineIdx] ?? page.lines[0];
+  const showMaster = page.showMaster ?? pageIdx >= 1;
 
   useEffect(() => {
     const unsub = audioManager.subscribe(setPlayingKey);
@@ -43,7 +69,7 @@ export const StoryAct: React.FC<StoryActProps> = ({ pages, showPinyin, onFinish 
     return () => {
       audioManager.stopVoice();
     };
-  }, [pageIdx]);
+  }, [pageIdx, page.id]);
 
   const handleStageTap = (e: React.MouseEvent<HTMLDivElement>) => {
     sfx.playTap();
@@ -58,9 +84,14 @@ export const StoryAct: React.FC<StoryActProps> = ({ pages, showPinyin, onFinish 
   };
 
   const lelePose = currentLine.lelePose ?? 'wave';
-  const gaussPose = currentLine.gaussPose ?? 'wave';
+  const duoduoPose = currentLine.duoduoPose ?? 'wave';
+  const masterPose = currentLine.masterPose ?? 'wave';
+
+  const isMasterSpeaking =
+    currentLine.speaker === 'gauss' || currentLine.speaker === 'brahma';
   const leleSpeaking = playingKey === currentLine.id && currentLine.speaker === 'lele';
-  const gaussSpeaking = playingKey === currentLine.id && currentLine.speaker === 'gauss';
+  const duoduoSpeaking = playingKey === currentLine.id && currentLine.speaker === 'duoduo';
+  const masterSpeaking = playingKey === currentLine.id && isMasterSpeaking;
 
   const handlePrev = () => {
     if (pageIdx > 0) {
@@ -85,7 +116,7 @@ export const StoryAct: React.FC<StoryActProps> = ({ pages, showPinyin, onFinish 
         {page.stickerNote && <span className="story-sticker">{page.stickerNote}</span>}
       </div>
 
-      {/* 4:3 Ghibli Storybook Stage */}
+      {/* 4:3 Ghibli Storybook Stage with dual heroes (Lele + Duoduo) & optional master */}
       <div className="story-stage" onClick={handleStageTap}>
         <img
           src={assetUrl(page.background)}
@@ -97,17 +128,25 @@ export const StoryAct: React.FC<StoryActProps> = ({ pages, showPinyin, onFinish 
         <img
           src={assetUrl(`sprites/lele_${lelePose}.png`)}
           alt="乐乐"
-          className={`stage-sprite sprite-left ${leleSpeaking ? 'speaking' : ''} ${
-            currentLine.speaker === 'gauss' ? 'dimmed' : ''
-          }`}
+          className={`stage-sprite ${showMaster ? 'trio-lele' : 'duo-left'} ${
+            leleSpeaking ? 'speaking' : ''
+          } ${currentLine.speaker !== 'lele' && currentLine.speaker !== 'narrator' ? 'dimmed' : ''}`}
         />
 
-        {pageIdx >= 1 && (
+        <img
+          src={assetUrl(`sprites/duoduo_${duoduoPose}.png`)}
+          alt="朵朵"
+          className={`stage-sprite ${showMaster ? 'trio-duoduo' : 'duo-right'} ${
+            duoduoSpeaking ? 'speaking' : ''
+          } ${currentLine.speaker !== 'duoduo' && currentLine.speaker !== 'narrator' ? 'dimmed' : ''}`}
+        />
+
+        {showMaster && (
           <img
-            src={assetUrl(`sprites/gauss_${gaussPose}.png`)}
-            alt="少年高斯哥哥"
-            className={`stage-sprite sprite-right ${gaussSpeaking ? 'speaking' : ''} ${
-              currentLine.speaker === 'lele' ? 'dimmed' : ''
+            src={assetUrl(`sprites/${masterSpritePrefix}_${masterPose}.png`)}
+            alt={masterLabel}
+            className={`stage-sprite trio-master ${masterSpeaking ? 'speaking' : ''} ${
+              !isMasterSpeaking && currentLine.speaker !== 'narrator' ? 'dimmed' : ''
             }`}
           />
         )}
@@ -129,12 +168,6 @@ export const StoryAct: React.FC<StoryActProps> = ({ pages, showPinyin, onFinish 
         {page.lines.map((line, idx) => {
           const isCurrent = idx === activeLineIdx;
           const isPlaying = playingKey === line.id;
-          const cls =
-            line.speaker === 'lele'
-              ? 'spk-lele'
-              : line.speaker === 'gauss'
-              ? 'spk-gauss'
-              : 'spk-narrator';
           return (
             <button
               key={line.id}
@@ -146,7 +179,7 @@ export const StoryAct: React.FC<StoryActProps> = ({ pages, showPinyin, onFinish 
               }}
             >
               <div className="dialogue-meta">
-                <span className={`speaker-tag ${cls}`}>{line.speakerLabel}</span>
+                <span className={`speaker-tag ${speakerClass(line.speaker)}`}>{line.speakerLabel}</span>
                 {isPlaying && <span className="sound-waves">🔊</span>}
               </div>
               <p className="dialogue-text">
@@ -193,7 +226,7 @@ export const StoryAct: React.FC<StoryActProps> = ({ pages, showPinyin, onFinish 
           <ChevronLeft size={20} /> 上一页
         </button>
         <button type="button" className="primary-pill-btn" onClick={handleNext}>
-          {pageIdx === pages.length - 1 ? '去玩十格教具' : '下一页'}
+          {pageIdx === pages.length - 1 ? nextActLabel : '下一页'}
           <ChevronRight size={20} />
         </button>
       </div>

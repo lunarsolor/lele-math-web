@@ -1,35 +1,22 @@
-# 乐乐的数学时光机（`math_courseware`）
+# 乐乐和朵朵的数学时光机（`math_courseware`）
 
-面向 **5–6 岁（大班 / 幼小衔接）**、**手机竖屏优先** 的 4 幕交互式有声绘本数学微课 Web App。延续 `Topic_boy_edu` 主角「乐乐」与日系吉卜力手绘美术风格，采用数据驱动的可扩展系列架构。
+面向 **5–6 岁儿童**、**手机竖屏优先** 的趣味数学启蒙交互式有声绘本微课 Web App。跳出应试刷题，从 0 开始用故事、互动实验和趣味问答认识数学世界。
 
 ## 线上访问与门禁
 - **在线网址（GitHub Pages）**：`https://lunarsolor.github.io/lele-math-web/`
 - **统一门牌号**：`404`（免密码，同一设备首次输入后写入 `localStorage` 免重复输入；家长陪学卡内支持退出/重置进度）
 
-## 目录结构
-```text
-math_courseware/
-├── public/
-│   ├── images/              # 吉卜力手绘场景插画（无文字无人物）
-│   ├── sprites/             # 透明底角色精灵（乐乐 + 少年高斯）
-│   └── audio/
-│       ├── bgm_orchard.mp3  # 24 秒无缝循环 F 大调吉卜力田园 BGM
-│       └── lesson01/        # 35 条 Edge TTS 多角色配音 MP3
-├── scripts/
-│   ├── generate_audio.py    # 批量合成 Edge TTS + ffmpeg 静音裁剪与响度归一化
-│   └── generate_bgm.py      # 程序合成循环竖琴/钢片琴配乐
-└── src/
-    ├── types/course.ts      # 可扩展课程、教具、题型与进度模型
-    ├── data/courses.ts      # 6 节历史数学大师系列地图配置
-    ├── data/lesson01.ts     # 第 1 课《星光苹果园的十格木箱》全量脚本与注音
-    ├── lib/                 # assets / storage / audioManager / sfx
-    └── components/          # LoginGate / CourseMap / StoryAct / TenFrameBoard / PlaygroundAct / QuizAct / ExplainModal / RecapAct / ParentDrawer
-```
+## 课程地图（从 0 开始的趣味启蒙体系）
+1. **第 1 课（已解锁 · 推荐先玩）**：`lesson_zero` · 《神奇的数字 0：空篮子的超能力》（古印度数学家婆罗摩笈多爷爷 · 没有、起点、加减 0 不变与占位变身）
+2. **第 2 课（预告）**：《爱琴海的牵手舞会》（奇数与偶数）
+3. **第 3 课（预告）**：《四条边的魔法变身》（正方形与长方形）
+4. **第 4 课（预告）**：《花瓣与小兔子的密码》（斐波那契数列）
+5. **第 5 课（已解锁 · 进阶挑战）**：`lesson01` · 《星光苹果园的十格木箱》（来自德国的数学家高斯哥哥 · 凑十法与 20 以内进位加法）
+6. **第 6 课（预告）**：《太阳船的魔法天平》（轻重与等量代换）
 
-## 扩展第 2～6 课
-1. 在 `src/data/` 新建 `lesson02.ts` 实现 `LessonConfig` 结构，并在 `src/data/lesson01.ts` 的 `LESSONS` 映射中注册（或抽离统一 `src/data/index.ts`）。
-2. 在 `src/data/courses.ts` 将对应课程 `unlocked` 改为 `true`。
-3. 放入对应场景插画、角色精灵，并复用 `scripts/generate_audio.py` 生成配音。
+## 角色阵容
+- **双主角**：6 岁男孩 **乐乐** + 6 岁女孩 **朵朵**
+- **历史大师**：婆罗摩笈多爷爷、德国数学家高斯哥哥（后续可扩展更多大师）
 
 ## 本地开发与构建
 ```bash

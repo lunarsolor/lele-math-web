@@ -4,6 +4,7 @@ import type { ActId } from '../types/course';
 import { sfx } from '../lib/sfx';
 
 interface LessonShellProps {
+  title: string;
   activeAct: ActId;
   showPinyin: boolean;
   muted: boolean;
@@ -23,6 +24,7 @@ const ACT_TABS: Array<{ id: ActId; label: string; Icon: typeof BookOpen }> = [
 ];
 
 export const LessonShell: React.FC<LessonShellProps> = ({
+  title,
   activeAct,
   showPinyin,
   muted,
@@ -48,7 +50,7 @@ export const LessonShell: React.FC<LessonShellProps> = ({
           <ChevronLeft size={22} />
         </button>
 
-        <div className="lesson-top-title">星光苹果园</div>
+        <div className="lesson-top-title">{title}</div>
 
         <div className="top-actions">
           <button

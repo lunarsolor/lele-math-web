@@ -35,9 +35,9 @@ export const CourseMap: React.FC<CourseMapProps> = ({
     <div className="map-screen">
       <header className="top-bar">
         <div className="brand-block">
-          <div className="brand-title">乐乐的数学时光机</div>
+          <div className="brand-title">乐乐和朵朵的数学时光机</div>
           <div className="star-chip">
-            <Star size={14} fill="#f5b73b" color="#d9891e" />
+            <Star size={13} fill="#f5b73b" color="#d9891e" />
             <span>{stars}</span>
           </div>
         </div>
@@ -56,9 +56,7 @@ export const CourseMap: React.FC<CourseMapProps> = ({
           <button
             type="button"
             className="icon-circle-btn"
-            onClick={() => {
-              onToggleMute();
-            }}
+            onClick={onToggleMute}
             aria-label={progress.muted ? '开启声音' : '静音'}
           >
             {progress.muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
@@ -80,20 +78,19 @@ export const CourseMap: React.FC<CourseMapProps> = ({
       <div className="map-scroll">
         <section className="map-hero-banner">
           <img
-            src={assetUrl('images/scene_01_orchard.png')}
-            alt="星光苹果园"
+            src={assetUrl('images/scene_zero_01_bazaar.png')}
+            alt="星光市集"
             className="map-hero-img"
           />
           <div className="map-hero-grad" />
-          <img
-            src={assetUrl('sprites/lele_wave.png')}
-            alt="乐乐"
-            className="map-hero-lele"
-          />
+          <div className="map-hero-duo">
+            <img src={assetUrl('sprites/lele_wave.png')} alt="乐乐" className="map-hero-sprite" />
+            <img src={assetUrl('sprites/duoduo_wave.png')} alt="朵朵" className="map-hero-sprite duoduo" />
+          </div>
           <div className="map-hero-copy">
-            <span className="map-hero-badge">5–6 岁幼小衔接启蒙</span>
-            <h2>跟着历史大师玩数学</h2>
-            <p>听故事 · 玩教具 · 闯关题 · 领勋章</p>
+            <span className="map-hero-badge">从 0 开始 · 趣味数学思维</span>
+            <h2>和乐乐朵朵玩数学</h2>
+            <p>不刷题不死记 · 发现神奇规律</p>
           </div>
         </section>
 
@@ -141,7 +138,12 @@ export const CourseMap: React.FC<CourseMapProps> = ({
                         </span>
                         {lp.medalUnlocked && (
                           <span className="course-medal-chip">
-                            <MedalBadgeSvg size={18} unlocked /> 已获勋章
+                            <MedalBadgeSvg
+                              size={18}
+                              unlocked
+                              symbol={course.id === 'lesson_zero' ? '0' : '10'}
+                            />{' '}
+                            已获勋章
                           </span>
                         )}
                       </div>

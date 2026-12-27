@@ -1,6 +1,8 @@
-export type SpeakerId = 'narrator' | 'lele' | 'gauss';
+export type SpeakerId = 'narrator' | 'lele' | 'duoduo' | 'gauss' | 'brahma';
 
 export type ActId = 'story' | 'lab' | 'quiz' | 'recap';
+
+export type MasterPrefix = 'brahma' | 'gauss';
 
 export interface CourseSummary {
   id: string;
@@ -24,7 +26,8 @@ export interface DialogueLine {
   rubyText: string;
   audio: string;
   lelePose?: 'wave' | 'point' | 'inspect' | 'cheer';
-  gaussPose?: 'wave' | 'explain' | 'cheer';
+  duoduoPose?: 'wave' | 'point' | 'cheer';
+  masterPose?: 'wave' | 'explain' | 'cheer';
 }
 
 export interface StoryPage {
@@ -32,6 +35,7 @@ export interface StoryPage {
   titleRuby: string;
   background: string;
   stickerNote?: string;
+  showMaster?: boolean;
   lines: DialogueLine[];
 }
 
@@ -51,6 +55,8 @@ export interface LabRound {
 }
 
 export interface ExplainVisual {
+  explainMode?: 'ten_frame' | 'zero_concept';
+  zeroConceptKind?: 'basket' | 'start' | 'add' | 'sub' | 'place';
   leftCount: number;
   rightCount: number;
   needToTen: number;
@@ -61,12 +67,22 @@ export interface ExplainVisual {
   summaryRuby: string;
 }
 
-export type QuizKind = 'friend_pair' | 'pack_and_pick' | 'choose_split' | 'pick_formula';
+export type QuizKind =
+  | 'friend_pair'
+  | 'pack_and_pick'
+  | 'choose_split'
+  | 'pick_formula'
+  | 'zero_basket'
+  | 'zero_start'
+  | 'zero_add'
+  | 'zero_sub'
+  | 'zero_place';
 
 export interface QuizChoice {
   id: string;
   label: string;
   subLabel?: string;
+  applePreviewCount?: number;
   isCorrect: boolean;
 }
 
@@ -94,24 +110,30 @@ export interface SongLine {
 }
 
 export interface ParentGuide {
+  lessonLabel: string;
   goal: string;
   keyTip: string;
-  friendPairs: Array<[number, number]>;
+  quickPills: string[];
   lifeQuestions: string[];
 }
 
 export interface LessonConfig {
   id: string;
   title: string;
+  shortTitle: string;
   titleRuby: string;
   subtitle: string;
   masterName: string;
+  masterSpritePrefix: MasterPrefix;
+  labType: 'zero_lab' | 'ten_frame';
+  medalSymbol: string;
+  songTitle: string;
   storyPages: StoryPage[];
   labIntroRuby: string;
   labIntroAudio: string;
   labRounds: LabRound[];
   quizItems: QuizItem[];
-  praiseClips: Array<{ id: string; speaker: SpeakerId; audio: string; text: string }>;
+  praiseClips: Array<{ id: string; speaker: SpeakerId; audio: string; text: string; rubyText: string }>;
   recapBackground: string;
   songLines: SongLine[];
   songAudio: string;

@@ -65,18 +65,25 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onSuccess }) => {
       <div className="login-content">
         <div className="login-hero">
           <div className="series-pill">
-            <Sparkles size={14} /> 乐乐的数学时光机
+            <Sparkles size={14} /> 乐乐和朵朵的数学时光机
           </div>
-          <h1 className="login-title">星光苹果园</h1>
+          <h1 className="login-title">趣味数学启蒙</h1>
           <p className="login-subtitle">输入时光机门牌号，同设备下次免输入</p>
         </div>
 
-        <div className="login-lele-row">
-          <img
-            src={assetUrl('sprites/lele_wave.png')}
-            alt="乐乐挥手"
-            className="login-lele-sprite float-gentle"
-          />
+        <div className="login-duo-row">
+          <div className="login-duo-sprites float-gentle">
+            <img
+              src={assetUrl('sprites/lele_wave.png')}
+              alt="乐乐挥手"
+              className="login-hero-sprite"
+            />
+            <img
+              src={assetUrl('sprites/duoduo_wave.png')}
+              alt="朵朵挥手"
+              className="login-hero-sprite duoduo"
+            />
+          </div>
           <div className={`gate-display-card ${shake ? 'shake-soft' : ''}`}>
             <div className="gate-label">门牌号</div>
             <div className="gate-slots" aria-label={`已输入 ${code || '空'}`}>
@@ -89,7 +96,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({ onSuccess }) => {
             {error ? (
               <p className="gate-error" role="alert">{error}</p>
             ) : (
-              <p className="gate-hint">本机记住登录，随时陪娃学数学</p>
+              <p className="gate-hint">本机记住登录，陪娃轻松玩数学</p>
             )}
           </div>
         </div>

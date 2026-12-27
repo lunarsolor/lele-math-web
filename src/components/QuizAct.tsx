@@ -1,17 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Volume2, Lightbulb, ArrowRight, Sparkles, Check } from 'lucide-react';
-import type { QuizItem } from '../types/course';
+import type { MasterPrefix, QuizItem, SpeakerId } from '../types/course';
 import { RubyText, stripRuby } from './RubyText';
 import { TenFrameBoard } from './TenFrameBoard';
 import { ExplainModal } from './ExplainModal';
-import { AppleIcon } from './AppleIcon';
+import { AppleIcon, BambooBasketSvg } from './AppleIcon';
 import { audioManager } from '../lib/audioManager';
 import { assetUrl } from '../lib/assets';
 import { sfx } from '../lib/sfx';
 
 interface QuizActProps {
   items: QuizItem[];
-  praiseClips: Array<{ id: string; speaker: string; audio: string; text: string }>;
+  praiseClips: Array<{ id: string; speaker: SpeakerId; audio: string; text: string; rubyText: string }>;
+  masterSpritePrefix: MasterPrefix;
+  explainTitle: string;
   showPinyin: boolean;
   onComplete: (firstTryCount: number) => void;
 }
@@ -19,6 +21,8 @@ interface QuizActProps {
 export const QuizAct: React.FC<QuizActProps> = ({
   items,
   praiseClips,
+  masterSpritePrefix,
+  explainTitle,
   showPinyin,
   onComplete,
 }) => {
@@ -30,10 +34,11 @@ export const QuizAct: React.FC<QuizActProps> = ({
   const [firstTrySolved, setFirstTrySolved] = useState<Record<string, boolean>>({});
   const [showExplain, setShowExplain] = useState(false);
   const [feedbackRuby, setFeedbackRuby] = useState<string | null>(null);
+  const [feedbackSpeaker, setFeedbackSpeaker] = useState<SpeakerId>('lele');
   const [shakeId, setShakeId] = useState<string | null>(null);
   const [confettiSeed, setConfettiSeed] = useState(0);
 
-  const item = items[idx];
+  const item = items[idx] ?? items[0];
   const needsPackingFirst = item.kind === 'pack_and_pick' && movedCount < item.needToTen;
 
   useEffect(() => {
@@ -48,7 +53,7 @@ export const QuizAct: React.FC<QuizActProps> = ({
     return () => {
       audioManager.stopVoice();
     };
-  }, [idx]);
+  }, [idx, item.id]);
 
   const confettiPieces = useMemo(() => {
     if (!solved) return [];
@@ -61,6 +66,13 @@ export const QuizAct: React.FC<QuizActProps> = ({
       rot: (i * 53) % 360,
     }));
   }, [solved, confettiSeed]);
+
+  const feedbackAvatarUrl = (spk: SpeakerId, ok: boolean): string => {
+    if (spk === 'duoduo') return assetUrl(ok ? 'sprites/duoduo_cheer.png' : 'sprites/duoduo_point.png');
+    if (spk === 'brahma') return assetUrl(ok ? 'sprites/brahma_cheer.png' : 'sprites/brahma_explain.png');
+    if (spk === 'gauss') return assetUrl(ok ? 'sprites/gauss_cheer.png' : 'sprites/gauss_explain.png');
+    return assetUrl(ok ? 'sprites/lele_cheer.png' : `sprites/${masterSpritePrefix}_explain.png`);
+  };
 
   const handleSelect = (choiceId: string, isCorrect: boolean) => {
     if (solved || needsPackingFirst) return;
@@ -77,28 +89,21 @@ export const QuizAct: React.FC<QuizActProps> = ({
         setFirstTrySolved((prev) => ({ ...prev, [item.id]: true }));
       }
       const praise = praiseClips[idx % praiseClips.length];
-      setFeedbackRuby(
-        praise.text
-          .replace('答', '答(dá)')
-          .replace('棒', '棒(bàng)')
-          .replace('聪', '聪(cōng)')
-          .replace('明', '明(míng)')
-          .replace('凑十', '凑(còu)十(shí)')
-      );
+      setFeedbackSpeaker(praise.speaker);
+      setFeedbackRuby(praise.rubyText);
       audioManager.playClip(praise.audio, `praise:${praise.id}`, praise.text);
       return;
     }
 
-    // Wrong answer: gentle nudge, retry allowed, auto-explain after 2 wrong tries
     sfx.playGentleNudge();
     const nextWrong = wrongCount + 1;
     setWrongCount(nextWrong);
     setShakeId(choiceId);
+    setFeedbackSpeaker(masterSpritePrefix);
     setFeedbackRuby(item.hintRuby);
     setTimeout(() => setShakeId(null), 460);
 
     if (nextWrong >= 2) {
-      // Auto-trigger ExplainModal after 2nd wrong attempt
       setTimeout(() => {
         setShowExplain(true);
       }, 420);
@@ -117,12 +122,99 @@ export const QuizAct: React.FC<QuizActProps> = ({
     }
   };
 
-  const handleOpenExplain = () => {
-    sfx.playTap();
-    setShowExplain(true);
-  };
-
   const renderVisual = () => {
+    // === Lesson Zero visual kinds ===
+    if (item.kind === 'zero_basket') {
+      return (
+        <div className="quiz-mini-stage baskets-row">
+          {item.choices.map((c) => (
+            <div key={c.id} className="mini-basket-box">
+              <BambooBasketSvg count={c.applePreviewCount ?? 0} size={74} />
+              <span className="mini-basket-label">{c.label} 篮</span>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    if (item.kind === 'zero_start') {
+      return (
+        <div className="quiz-mini-stage">
+          <div className="frog-start-row">
+            <div className={`lily-pad start-blank ${solved ? 'start-lit' : ''}`}>
+              <span>{solved ? '0' : '?'}</span>
+              <small>起点</small>
+            </div>
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="lily-pad">
+                <span>{n}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mini-stage-hint">🐸 小青蛙正准备从最左边起跳哦！</p>
+        </div>
+      );
+    }
+
+    if (item.kind === 'zero_add') {
+      return (
+        <div className="quiz-mini-stage formula-preview">
+          <div className="apple-cluster">
+            <div className="cluster-box">
+              <div className="cluster-dots">
+                {Array.from({ length: item.leftCount }, (_, i) => (
+                  <AppleIcon key={i} size={26} variant="red" />
+                ))}
+              </div>
+              <span className="cluster-label">{item.leftCount} 颗</span>
+            </div>
+            <span className="cluster-plus">+</span>
+            <div className="cluster-box empty-box">
+              <div className="empty-zero-glyph">0</div>
+              <span className="cluster-label">空盘子</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (item.kind === 'zero_sub') {
+      return (
+        <div className="quiz-mini-stage">
+          <div className="sub-apples-row">
+            {Array.from({ length: item.leftCount }, (_, i) => (
+              <div key={i} className="sub-apple-faded">
+                <AppleIcon size={34} variant="red" />
+                <span className="eaten-badge">吃掉</span>
+              </div>
+            ))}
+          </div>
+          <div className="friend-equation">
+            <span>3</span>
+            <span>−</span>
+            <span>3</span>
+            <span>=</span>
+            <span className={`eq-blank ${solved ? 'filled' : ''}`}>{solved ? '0' : '?'}</span>
+          </div>
+        </div>
+      );
+    }
+
+    if (item.kind === 'zero_place') {
+      return (
+        <div className="quiz-mini-stage">
+          <div className="place-cards-row compact">
+            <div className="digit-card base sm">2</div>
+            <div className="digit-card gold-tile sm">0</div>
+            <div className="place-eq-arrow">＝</div>
+            <div className={`place-result-pill ${solved ? 'lit' : ''}`}>{solved ? '20' : '?'}</div>
+          </div>
+          <p className="mini-stage-hint">✨ 发光的 0 站到了 2 的右边！</p>
+        </div>
+      );
+    }
+
+    // === Lesson 01 (Make-Ten) visual kinds ===
     if (item.kind === 'pack_and_pick') {
       return (
         <TenFrameBoard
@@ -138,6 +230,7 @@ export const QuizAct: React.FC<QuizActProps> = ({
           onMoveApple={(n) => {
             setMovedCount(n);
             if (n >= item.needToTen) {
+              setFeedbackSpeaker('lele');
               setFeedbackRuby('太(tài)棒(bàng)啦(la)！满(mǎn)十(shí)打(dǎ)包(bāo)好(hǎo)啦(la)，快(kuài)选(xuǎn)出(chū)答(dá)案(àn)吧(ba)！');
             }
           }}
@@ -201,7 +294,6 @@ export const QuizAct: React.FC<QuizActProps> = ({
       );
     }
 
-    // pick_formula
     return (
       <div className="quiz-mini-stage formula-preview">
         <div className="apple-cluster">
@@ -294,9 +386,13 @@ export const QuizAct: React.FC<QuizActProps> = ({
         )}
 
         <div
-          className={`quiz-choices ${item.choices.length === 4 ? 'cols-4' : 'cols-1'} ${
-            needsPackingFirst ? 'dimmed-choices' : ''
-          }`}
+          className={`quiz-choices ${
+            item.choices.length === 4
+              ? 'cols-4'
+              : item.kind === 'zero_basket'
+              ? 'cols-3'
+              : 'cols-1'
+          } ${needsPackingFirst ? 'dimmed-choices' : ''}`}
         >
           {item.choices.map((c) => {
             const isPicked = selectedId === c.id;
@@ -325,7 +421,7 @@ export const QuizAct: React.FC<QuizActProps> = ({
         {feedbackRuby && (
           <div className={`quiz-feedback-row ${solved ? 'ok' : 'hint'}`}>
             <img
-              src={assetUrl(solved ? 'sprites/lele_cheer.png' : 'sprites/gauss_explain.png')}
+              src={feedbackAvatarUrl(feedbackSpeaker, solved)}
               alt=""
               className="feedback-avatar"
             />
@@ -335,12 +431,14 @@ export const QuizAct: React.FC<QuizActProps> = ({
           </div>
         )}
 
-        {/* On-demand explanation button & next CTA */}
         <div className="quiz-footer-actions">
           <button
             type="button"
             className="explain-link-btn"
-            onClick={handleOpenExplain}
+            onClick={() => {
+              sfx.playTap();
+              setShowExplain(true);
+            }}
           >
             <Lightbulb size={17} /> 听听为什么
           </button>
@@ -357,6 +455,8 @@ export const QuizAct: React.FC<QuizActProps> = ({
       {showExplain && (
         <ExplainModal
           visual={item.explain}
+          masterSpritePrefix={masterSpritePrefix}
+          masterTitle={explainTitle}
           showPinyin={showPinyin}
           onClose={() => {
             setShowExplain(false);
