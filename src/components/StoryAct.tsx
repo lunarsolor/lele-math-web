@@ -25,6 +25,8 @@ function speakerClass(speaker: SpeakerId): string {
       return 'spk-brahma';
     case 'gauss':
       return 'spk-gauss';
+    case 'pytha':
+      return 'spk-pytha';
     default:
       return 'spk-narrator';
   }
@@ -90,7 +92,9 @@ export const StoryAct: React.FC<StoryActProps> = ({
   const masterPose = currentLine.masterPose ?? 'wave';
 
   const isMasterSpeaking =
-    currentLine.speaker === 'gauss' || currentLine.speaker === 'brahma';
+    currentLine.speaker === 'gauss' ||
+    currentLine.speaker === 'brahma' ||
+    currentLine.speaker === 'pytha';
   const leleSpeaking = playingKey === currentLine.id && currentLine.speaker === 'lele';
   const duoduoSpeaking = playingKey === currentLine.id && currentLine.speaker === 'duoduo';
   const masterSpeaking = playingKey === currentLine.id && isMasterSpeaking;

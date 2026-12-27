@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Volume2, Lightbulb, ArrowRight, Sparkles, Check } from 'lucide-react';
+import { Volume2, Lightbulb, ArrowRight, Sparkles, Check, Heart } from 'lucide-react';
 import type { MasterPrefix, QuizItem, SpeakerId } from '../types/course';
 import { RubyText, stripRuby } from './RubyText';
 import { TenFrameBoard } from './TenFrameBoard';
 import { ExplainModal } from './ExplainModal';
 import { AppleIcon, BambooBasketSvg } from './AppleIcon';
+import { PebbleFace } from './OddEvenPlaygroundAct';
 import { audioManager } from '../lib/audioManager';
 import { assetUrl } from '../lib/assets';
 import { sfx } from '../lib/sfx';
@@ -70,6 +71,7 @@ export const QuizAct: React.FC<QuizActProps> = ({
   const feedbackAvatarUrl = (spk: SpeakerId, ok: boolean): string => {
     if (spk === 'duoduo') return assetUrl(ok ? 'sprites/duoduo_cheer.png' : 'sprites/duoduo_point.png');
     if (spk === 'brahma') return assetUrl(ok ? 'sprites/brahma_cheer.png' : 'sprites/brahma_explain.png');
+    if (spk === 'pytha') return assetUrl(ok ? 'sprites/pytha_cheer.png' : 'sprites/pytha_explain.png');
     if (spk === 'gauss') return assetUrl(ok ? 'sprites/gauss_cheer.png' : 'sprites/gauss_explain.png');
     return assetUrl(ok ? 'sprites/lele_cheer.png' : `sprites/${masterSpritePrefix}_explain.png`);
   };
@@ -123,6 +125,92 @@ export const QuizAct: React.FC<QuizActProps> = ({
   };
 
   const renderVisual = () => {
+    // === Lesson 2 (Odd / Even) visual kinds ===
+    if (item.kind === 'oe_judge') {
+      const pairs = Math.floor(item.leftCount / 2);
+      const lonely = item.leftCount % 2 === 1;
+      return (
+        <div className="quiz-mini-stage oe-quiz-stage">
+          <div className="oe-explain-pairs">
+            {Array.from({ length: pairs }, (_, i) => (
+              <div key={i} className="oe-mini-pair big">
+                <PebbleFace color="#5ea5e0" size={28} />
+                <Heart size={12} fill="#e25d7b" color="#b63754" />
+                <PebbleFace color="#f4be4f" size={28} />
+              </div>
+            ))}
+            {lonely && (
+              <div className="oe-mini-pair big lonely">
+                <PebbleFace color="#f07a6f" size={28} lonely />
+                <small>落单</small>
+              </div>
+            )}
+          </div>
+          <p className="mini-stage-hint">
+            {lonely ? `配成 ${pairs} 对，还多 1 颗落单` : `刚好配成 ${pairs} 对，一颗没剩`}
+          </p>
+        </div>
+      );
+    }
+
+    if (item.kind === 'oe_pick_num') {
+      return (
+        <div className="quiz-mini-stage oe-quiz-stage compact-hint">
+          <div className="oe-pick-legend">
+            <span className="oe-legend-chip">
+              <Heart size={12} fill="#e25d7b" color="#b63754" /> 全部成对 ＝ 偶数
+            </span>
+            <span className="oe-legend-chip odd">
+              多出 1 颗 ＝ 奇数
+            </span>
+          </div>
+        </div>
+      );
+    }
+
+    if (item.kind === 'oe_combine') {
+      return (
+        <div className="quiz-mini-stage oe-quiz-stage">
+          {solved ? (
+            <div className="oe-explain-pairs pop-in-card">
+              <div className="oe-mini-pair big">
+                <PebbleFace color="#5ea5e0" size={28} />
+                <Heart size={12} fill="#e25d7b" color="#b63754" />
+                <PebbleFace color="#f4be4f" size={28} />
+              </div>
+              <div className="oe-mini-pair big">
+                <PebbleFace color="#f07a6f" size={28} />
+                <Heart size={12} fill="#e25d7b" color="#b63754" />
+                <PebbleFace color="#8dc97e" size={28} />
+              </div>
+            </div>
+          ) : (
+            <div className="oe-combine-row">
+              <div className="oe-combine-group">
+                <div className="oe-mini-pair">
+                  <PebbleFace color="#5ea5e0" size={24} />
+                  <Heart size={10} fill="#e25d7b" color="#b63754" />
+                  <PebbleFace color="#f4be4f" size={24} />
+                </div>
+                <div className="oe-mini-pair lonely">
+                  <PebbleFace color="#f07a6f" size={24} lonely />
+                </div>
+              </div>
+              <span className="cluster-plus">+</span>
+              <div className="oe-mini-pair lonely">
+                <PebbleFace color="#8dc97e" size={24} lonely />
+              </div>
+              <span className="cluster-plus">=</span>
+              <span className="ez-big">4</span>
+            </div>
+          )}
+          <p className="mini-stage-hint">
+            {solved ? '🎉 两个落单的牵起手，刚好 2 对！' : '看看两个落单的小石子能不能牵手？'}
+          </p>
+        </div>
+      );
+    }
+
     // === Lesson Zero visual kinds ===
     if (item.kind === 'zero_basket') {
       return (
@@ -387,8 +475,10 @@ export const QuizAct: React.FC<QuizActProps> = ({
 
         <div
           className={`quiz-choices ${
-            item.choices.length === 4
+            item.choices.length === 4 && item.kind !== 'oe_pick_num'
               ? 'cols-4'
+              : item.choices.length === 2 || item.kind === 'oe_pick_num'
+              ? 'cols-2'
               : item.kind === 'zero_basket'
               ? 'cols-3'
               : 'cols-1'
@@ -412,6 +502,17 @@ export const QuizAct: React.FC<QuizActProps> = ({
                   {isRightShown && <Check size={18} strokeWidth={3} />}
                   {c.label}
                 </span>
+                {c.dotCount !== undefined && (
+                  <span className="oe-choice-dots" aria-hidden="true">
+                    {Array.from({ length: Math.floor(c.dotCount / 2) }, (_, pi) => (
+                      <span key={pi} className="oe-dot-pair">
+                        <i className="oe-dot" />
+                        <i className="oe-dot" />
+                      </span>
+                    ))}
+                    {c.dotCount % 2 === 1 && <i className="oe-dot lonely" />}
+                  </span>
+                )}
                 {c.subLabel && <span className="choice-sub">{c.subLabel}</span>}
               </button>
             );

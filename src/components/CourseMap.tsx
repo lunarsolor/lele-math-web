@@ -141,7 +141,13 @@ export const CourseMap: React.FC<CourseMapProps> = ({
                             <MedalBadgeSvg
                               size={18}
                               unlocked
-                              symbol={course.id === 'lesson_zero' ? '0' : '10'}
+                              symbol={
+                                course.id === 'lesson_zero'
+                                  ? '0'
+                                  : course.id === 'lesson_odd_even'
+                                  ? '双'
+                                  : '10'
+                              }
                             />{' '}
                             已获勋章
                           </span>

@@ -17,6 +17,7 @@ import { LessonShell } from './components/LessonShell';
 import { StoryAct } from './components/StoryAct';
 import { PlaygroundAct } from './components/PlaygroundAct';
 import { ZeroPlaygroundAct } from './components/ZeroPlaygroundAct';
+import { OddEvenPlaygroundAct } from './components/OddEvenPlaygroundAct';
 import { QuizAct } from './components/QuizAct';
 import { RecapAct } from './components/RecapAct';
 import { ParentDrawer } from './components/ParentDrawer';
@@ -110,7 +111,16 @@ export const App: React.FC = () => {
   const explainTitle =
     activeLesson.masterSpritePrefix === 'brahma'
       ? '婆罗摩笈多爷爷小黑板'
+      : activeLesson.masterSpritePrefix === 'pytha'
+      ? '毕达哥拉斯爷爷小黑板'
       : '高斯哥哥小黑板';
+
+  const nextActLabel =
+    activeLesson.labType === 'zero_lab'
+      ? '去玩 0 的实验'
+      : activeLesson.labType === 'odd_even_lab'
+      ? '去玩牵手舞池'
+      : '去玩十格教具';
 
   return (
     <div className="viewport-backdrop">
@@ -143,7 +153,7 @@ export const App: React.FC = () => {
                 pages={activeLesson.storyPages}
                 masterSpritePrefix={activeLesson.masterSpritePrefix}
                 masterLabel={activeLesson.masterName}
-                nextActLabel={activeLesson.labType === 'zero_lab' ? '去玩 0 的实验' : '去玩十格教具'}
+                nextActLabel={nextActLabel}
                 showPinyin={progress.pinyinEnabled}
                 onFinish={() => handleSelectAct('lab')}
               />
@@ -152,6 +162,13 @@ export const App: React.FC = () => {
               (activeLesson.labType === 'zero_lab' ? (
                 <ZeroPlaygroundAct
                   key={`${activeLesson.id}-zlab`}
+                  rounds={activeLesson.labRounds}
+                  showPinyin={progress.pinyinEnabled}
+                  onFinish={() => handleSelectAct('quiz')}
+                />
+              ) : activeLesson.labType === 'odd_even_lab' ? (
+                <OddEvenPlaygroundAct
+                  key={`${activeLesson.id}-oelab`}
                   rounds={activeLesson.labRounds}
                   showPinyin={progress.pinyinEnabled}
                   onFinish={() => handleSelectAct('quiz')}

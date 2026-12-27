@@ -3288,3 +3288,306 @@ button:disabled {
     line-height: 1.56;
   }
 }
+
+/* ============ Lesson 2: Odd & Even (Aegean Dance Floor) ============ */
+.speaker-tag.spk-pytha,
+.speaker-switch-tab.spk-pytha.active {
+  background: #3d7ec4;
+}
+
+.quiz-choices.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.oe-stage-card {
+  background: linear-gradient(180deg, #fffdf8 0%, #ebf4fb 100%);
+  border: 3px solid #9bc0e0;
+  border-radius: 22px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-soft);
+}
+
+.oe-stage-card.oe-lit {
+  border-color: #3d7ec4;
+  box-shadow: 0 0 20px rgba(61, 126, 196, 0.28), var(--shadow-soft);
+}
+
+.oe-waiting-box {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px dashed #9dc0dd;
+  border-radius: 16px;
+  padding: 8px 8px 10px;
+  text-align: center;
+}
+
+.oe-zone-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #2f5e8f;
+  margin-bottom: 6px;
+}
+
+.oe-waiting-row {
+  min-height: 46px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.oe-pebble-btn {
+  padding: 2px;
+  border-radius: 999px;
+  transition: transform 0.12s ease;
+}
+
+.oe-pebble-btn:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.oe-zero-remain {
+  font-size: 15px;
+  font-weight: 900;
+  color: #2e7045;
+  background: #e2f5e5;
+  border: 1.5px solid #88c595;
+  padding: 5px 14px;
+  border-radius: 999px;
+}
+
+.oe-lonely-spot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff2dc;
+  border: 2px dashed #e09a38;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.oe-lonely-tag {
+  font-size: 13px;
+  font-weight: 900;
+  color: #b56108;
+}
+
+.oe-pairs-grid {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.oe-pair-ring {
+  min-width: 96px;
+  height: 50px;
+  padding: 0 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.oe-pair-ring.empty {
+  border: 2px dashed #b2c9de;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.oe-pair-ring.filled {
+  background: #fff8ea;
+  border: 2.5px solid #5e9ed4;
+  box-shadow: 0 3px 8px rgba(61, 126, 196, 0.18);
+}
+
+.oe-ring-placeholder {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7c97b0;
+}
+
+.oe-pair-cta-btn {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 999px;
+  background: #e6f2fc;
+  border: 2px solid #5e9ed4;
+  color: #24588a;
+  font-size: 14px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.oe-result-banner {
+  width: 100%;
+  padding: 7px 12px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.oe-result-banner.is-even {
+  background: #e3f5e7;
+  border: 2px solid #6ab07a;
+  color: #21572d;
+}
+
+.oe-result-banner.is-odd {
+  background: #fff3da;
+  border: 2px solid #e0a03e;
+  color: #8f4e05;
+}
+
+/* Odd/Even Quiz & Explain Visuals */
+.oe-quiz-stage.compact-hint {
+  padding: 8px;
+}
+
+.oe-pick-legend {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.oe-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  background: #e6f2fc;
+  border: 1.5px solid #88b6de;
+  color: #24588a;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.oe-legend-chip.odd {
+  background: #fff3da;
+  border-color: #e4b55b;
+  color: #8c520a;
+}
+
+.oe-explain-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.oe-mini-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: #fff;
+  border: 2px solid #76abdb;
+  border-radius: 999px;
+  padding: 3px 7px;
+}
+
+.oe-mini-pair.big {
+  padding: 4px 9px;
+}
+
+.oe-mini-pair.lonely {
+  border-style: dashed;
+  border-color: #e09638;
+  background: #fff5de;
+}
+
+.oe-mini-pair small {
+  font-size: 10px;
+  font-weight: 900;
+  color: #9e5606;
+  margin-left: 2px;
+}
+
+.oe-combine-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.oe-combine-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.oe-choice-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.oe-dot-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  background: #e3f0fb;
+  border: 1px solid #8cb7dd;
+}
+
+.oe-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #3d7ec4;
+  display: inline-block;
+}
+
+.oe-dot.lonely {
+  background: #e08b22;
+  margin: 2px;
+}
+
+@media (max-height: 700px) {
+  .oe-stage-card {
+    padding: 8px 8px;
+    gap: 7px;
+    border-radius: 18px;
+  }
+
+  .oe-waiting-box {
+    padding: 6px 6px 7px;
+  }
+
+  .oe-waiting-row {
+    min-height: 38px;
+    gap: 4px;
+  }
+
+  .oe-pebble-btn svg {
+    width: 32px;
+    height: 28px;
+  }
+
+  .oe-pair-ring {
+    min-width: 88px;
+    height: 44px;
+    padding: 0 6px;
+  }
+
+  .oe-pair-cta-btn {
+    min-height: 36px;
+    font-size: 13px;
+  }
+}

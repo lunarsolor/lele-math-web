@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react';
-import { Volume2, X, Sparkles } from 'lucide-react';
+import { Volume2, X, Sparkles, Heart } from 'lucide-react';
 import type { ExplainVisual, MasterPrefix } from '../types/course';
 import { RubyText, stripRuby } from './RubyText';
 import { TenFrameBoard } from './TenFrameBoard';
 import { AppleIcon, BambooBasketSvg } from './AppleIcon';
+import { PebbleFace } from './OddEvenPlaygroundAct';
 import { audioManager } from '../lib/audioManager';
 import { assetUrl } from '../lib/assets';
 
@@ -123,6 +124,28 @@ export const ExplainModal: React.FC<ExplainModalProps> = ({
 
         {visual.explainMode === 'zero_concept' ? (
           renderZeroVisual()
+        ) : visual.explainMode === 'odd_even' ? (
+          <div className="explain-zero-card">
+            <div className="oe-explain-pairs">
+              {Array.from({ length: Math.floor((visual.oeCount ?? 0) / 2) }, (_, i) => (
+                <div key={i} className="oe-mini-pair">
+                  <PebbleFace color="#5ea5e0" size={24} />
+                  <Heart size={10} fill="#e25d7b" color="#b63754" />
+                  <PebbleFace color="#f4be4f" size={24} />
+                </div>
+              ))}
+              {(visual.oeCount ?? 0) % 2 === 1 && (
+                <div className="oe-mini-pair lonely">
+                  <PebbleFace color="#f07a6f" size={24} lonely />
+                  <small>落单</small>
+                </div>
+              )}
+            </div>
+            <div className="ez-eq">
+              {visual.oeCombine ? `${visual.oeCombine[0]} + ${visual.oeCombine[1]} = ` : ''}
+              {visual.oeCount} ＝ <strong>{visual.oeIsEven ? '偶数（双数）' : '奇数（单数）'}</strong>
+            </div>
+          </div>
         ) : (
           <TenFrameBoard
             leftCount={visual.leftCount}

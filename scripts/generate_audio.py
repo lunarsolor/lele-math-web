@@ -15,8 +15,8 @@ Key naturalness upgrades:
    15ms fade-in / 50ms fade-out) -> pure linear RMS leveling to -18.5 dBFS (soft peak
    limit only above -1.5 dBFS, zero pumping) -> crisp 96k mono MP3.
 """
+import argparse
 import asyncio
-import math
 import subprocess
 from pathlib import Path
 from typing import Dict, List, Set, Tuple
@@ -36,6 +36,7 @@ VOICE_MAP: Dict[str, Tuple[str, str, str]] = {
     "duoduo": ("zh-CN-XiaoyiNeural", "-2%", "+0Hz"),
     "gauss": ("zh-CN-YunxiNeural", "-3%", "+0Hz"),
     "brahma": ("zh-CN-YunyangNeural", "-5%", "+0Hz"),
+    "pytha": ("zh-CN-YunyangNeural", "-4%", "+0Hz"),
 }
 FALLBACK_VOICE = ("zh-CN-XiaoxiaoNeural", "-4%", "+0Hz")
 
@@ -52,6 +53,7 @@ BANNED_TOKENS: Set[str] = {
     "零都",
     "剩变",
     "二八二",
+    "蓝色的爱",
 }
 
 LESSON_ZERO_CLIPS: List[Tuple[str, str, str]] = [
@@ -251,14 +253,70 @@ async def synth_one(subdir: str, clip_id: str, speaker: str, text: str, sem: asy
     return f"{subdir}/{clip_id}", words, sz
 
 
+LESSON_ODD_EVEN_CLIPS: List[Tuple[str, str, str]] = [
+    # 5-page story (10 clips)
+    ("story_1a", "narrator", "乐乐和朵朵穿过时光门，来到了美丽的，爱琴海边。"),
+    ("story_1b", "duoduo", "哇，大海好蓝呀！沙滩上的小彩石，亮晶晶的，好像要去参加舞会呢！"),
+    ("story_2a", "pytha", "欢迎你们！我是来自古希腊的数学家，毕达哥拉斯爷爷。"),
+    ("story_2b", "lele", "爷爷好！小彩石要怎么玩牵手舞会呀？"),
+    ("story_3a", "pytha", "两两手拉手，刚好配成对的，叫做偶数，也就是双数！"),
+    ("story_3b", "duoduo", "我懂啦！就像两只小鞋子、一双手套，刚好配成一对对！"),
+    ("story_4a", "pytha", "要是配完对，还多出一颗落单的，就叫做奇数，也就是单数！"),
+    ("story_4b", "lele", "哈哈，落单的小石子在找朋友呢，真有趣！"),
+    ("story_5a", "narrator", "爱琴海的牵手舞会，马上要开始啦！"),
+    ("story_5b", "duoduo", "快走吧！我们去舞池，帮小彩石找舞伴！"),
+    # 2 interactive dance-floor rounds (4 clips)
+    ("lab_even6_prompt", "pytha", "舞池里有六颗小彩石，点一点，让它们两两手拉手，看看谁落单啦！"),
+    ("lab_even6_done", "duoduo", "哇，刚好配成三对，一颗也没剩！六是偶数，也就是双数！"),
+    ("lab_odd5_prompt", "pytha", "这一轮有五颗小彩石，快帮它们配成对，看看有没有落单的！"),
+    ("lab_odd5_done", "lele", "配成两对，还剩一颗落单啦！五是奇数，也就是单数！"),
+    # 5 quiz items (15 clips)
+    ("q1_prompt", "pytha", "四颗小贝壳，两两手拉手，刚好配成两对。四是奇数，还是偶数呢？"),
+    ("q1_hint", "duoduo", "看看有没有落单的小贝壳呀？刚好成双成对的，叫做偶数哦！"),
+    ("q1_explain", "pytha", "四颗贝壳配成两对，一颗也没剩，所以四是偶数，也就是双数！"),
+    ("q2_prompt", "pytha", "七颗小彩石配完对，还多出一颗落单的。七是奇数，还是偶数呢？"),
+    ("q2_hint", "lele", "有一颗小石子落单啦，落单的数，叫做奇数哦！"),
+    ("q2_explain", "pytha", "七颗彩石配成三对，多出一颗落单的，所以七是奇数，也就是单数！"),
+    ("q3_prompt", "pytha", "下面四个数里，哪一个能刚好两两配成对，是偶数呢？"),
+    ("q3_hint", "duoduo", "点一点数字，看看哪一个下面的小圆点，全部都是成双成对的！"),
+    ("q3_explain", "pytha", "数字六，能分成三对，一颗不剩，所以六是偶数！"),
+    ("q4_prompt", "pytha", "下面四个数里，哪一个配完对，会落单，是奇数呢？"),
+    ("q4_hint", "lele", "找一找小圆点里，最后多出孤零零一颗的那个数吧！"),
+    ("q4_explain", "pytha", "数字九，能分成四对，还多出一颗落单的，所以九是奇数！"),
+    ("q5_prompt", "pytha", "惊喜挑战！三颗小石子，又来了一颗落单小石子，变成四颗。现在是奇数，还是偶数呢？"),
+    ("q5_hint", "duoduo", "原本落单的两颗小石子，现在可以手拉手啦，还有落单的吗？"),
+    ("q5_explain", "pytha", "两个落单的拉起手，刚好变成两对！所以三加一等于四，变成了偶数！"),
+    # Shared praise clips (3 clips)
+    ("praise_lele", "lele", "答对啦！你真棒！"),
+    ("praise_duoduo", "duoduo", "太厉害啦，配对找得真准！"),
+    ("praise_pytha", "pytha", "真聪明！你已经学会分单双啦！"),
+    # Song and medal (2 clips)
+    (
+        "recap_song",
+        "narrator_song",
+        "一、三、五、七、九，单数小精灵；二、四、六、八、十，双数手拉手！两两配成对，没剩是偶数；多出一个来，落单是奇数！",
+    ),
+    ("recap_medal", "pytha", "恭喜你，和乐乐、朵朵通关啦！你点亮了，爱琴海，单双魔法师勋章！"),
+]
+
+
 async def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", choices=["lesson_zero", "lesson01", "lesson_odd_even"], default=None)
+    args = parser.parse_args()
+
     TMP_DIR.mkdir(parents=True, exist_ok=True)
     sem = asyncio.Semaphore(5)
     tasks = []
-    for cid, spk, txt in LESSON_ZERO_CLIPS:
-        tasks.append(synth_one("lesson_zero", cid, spk, txt, sem))
-    for cid, spk, txt in LESSON_01_CLIPS:
-        tasks.append(synth_one("lesson01", cid, spk, txt, sem))
+    if args.only in (None, "lesson_zero"):
+        for cid, spk, txt in LESSON_ZERO_CLIPS:
+            tasks.append(synth_one("lesson_zero", cid, spk, txt, sem))
+    if args.only in (None, "lesson01"):
+        for cid, spk, txt in LESSON_01_CLIPS:
+            tasks.append(synth_one("lesson01", cid, spk, txt, sem))
+    if args.only in (None, "lesson_odd_even"):
+        for cid, spk, txt in LESSON_ODD_EVEN_CLIPS:
+            tasks.append(synth_one("lesson_odd_even", cid, spk, txt, sem))
 
     results = await asyncio.gather(*tasks)
 
@@ -272,6 +330,10 @@ async def main() -> None:
             failures.append(f"{key}: banned segmentation token(s) {bad_hits} in {words}")
         if key == "lesson_zero/story_2a":
             for req in ("数学家", "婆罗摩", "及多", "爷爷"):
+                if req not in words:
+                    failures.append(f"{key}: missing expected token '{req}' in {words}")
+        if key == "lesson_odd_even/story_2a":
+            for req in ("数学家", "毕达哥拉斯", "爷爷"):
                 if req not in words:
                     failures.append(f"{key}: missing expected token '{req}' in {words}")
 

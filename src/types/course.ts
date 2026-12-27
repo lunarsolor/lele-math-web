@@ -1,8 +1,8 @@
-export type SpeakerId = 'narrator' | 'lele' | 'duoduo' | 'gauss' | 'brahma';
+export type SpeakerId = 'narrator' | 'lele' | 'duoduo' | 'gauss' | 'brahma' | 'pytha';
 
 export type ActId = 'story' | 'lab' | 'quiz' | 'recap';
 
-export type MasterPrefix = 'brahma' | 'gauss';
+export type MasterPrefix = 'brahma' | 'gauss' | 'pytha';
 
 export interface CourseSummary {
   id: string;
@@ -55,8 +55,11 @@ export interface LabRound {
 }
 
 export interface ExplainVisual {
-  explainMode?: 'ten_frame' | 'zero_concept';
+  explainMode?: 'ten_frame' | 'zero_concept' | 'odd_even';
   zeroConceptKind?: 'basket' | 'start' | 'add' | 'sub' | 'place';
+  oeCount?: number;
+  oeIsEven?: boolean;
+  oeCombine?: [number, number];
   leftCount: number;
   rightCount: number;
   needToTen: number;
@@ -76,13 +79,17 @@ export type QuizKind =
   | 'zero_start'
   | 'zero_add'
   | 'zero_sub'
-  | 'zero_place';
+  | 'zero_place'
+  | 'oe_judge'
+  | 'oe_pick_num'
+  | 'oe_combine';
 
 export interface QuizChoice {
   id: string;
   label: string;
   subLabel?: string;
   applePreviewCount?: number;
+  dotCount?: number;
   isCorrect: boolean;
 }
 
@@ -125,7 +132,7 @@ export interface LessonConfig {
   subtitle: string;
   masterName: string;
   masterSpritePrefix: MasterPrefix;
-  labType: 'zero_lab' | 'ten_frame';
+  labType: 'zero_lab' | 'odd_even_lab' | 'ten_frame';
   medalSymbol: string;
   songTitle: string;
   storyPages: StoryPage[];
