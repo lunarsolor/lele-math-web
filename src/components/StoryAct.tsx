@@ -30,6 +30,8 @@ function speakerClass(speaker: SpeakerId): string {
   }
 }
 
+const CIRCLED_NUMS = ['①', '②', '③', '④'];
+
 export const StoryAct: React.FC<StoryActProps> = ({
   pages,
   masterSpritePrefix,
@@ -92,6 +94,7 @@ export const StoryAct: React.FC<StoryActProps> = ({
   const leleSpeaking = playingKey === currentLine.id && currentLine.speaker === 'lele';
   const duoduoSpeaking = playingKey === currentLine.id && currentLine.speaker === 'duoduo';
   const masterSpeaking = playingKey === currentLine.id && isMasterSpeaking;
+  const isCurrentPlaying = playingKey === currentLine.id;
 
   const handlePrev = () => {
     if (pageIdx > 0) {
@@ -116,7 +119,7 @@ export const StoryAct: React.FC<StoryActProps> = ({
         {page.stickerNote && <span className="story-sticker">{page.stickerNote}</span>}
       </div>
 
-      {/* 4:3 Ghibli Storybook Stage with dual heroes (Lele + Duoduo) & optional master */}
+      {/* Viewport-adaptive Ghibli Storybook Stage */}
       <div className="story-stage" onClick={handleStageTap}>
         <img
           src={assetUrl(page.background)}
@@ -163,71 +166,91 @@ export const StoryAct: React.FC<StoryActProps> = ({
         ))}
       </div>
 
-      {/* Dialogue Cards */}
-      <div className="story-dialogue-area">
-        {page.lines.map((line, idx) => {
-          const isCurrent = idx === activeLineIdx;
-          const isPlaying = playingKey === line.id;
-          return (
-            <button
-              key={line.id}
-              type="button"
-              className={`dialogue-bubble ${isCurrent ? 'active' : ''}`}
-              onClick={() => {
-                setActiveLineIdx(idx);
-                audioManager.playClip(line.audio, line.id, stripRuby(line.rubyText));
-              }}
-            >
-              <div className="dialogue-meta">
-                <span className={`speaker-tag ${speakerClass(line.speaker)}`}>{line.speakerLabel}</span>
-                {isPlaying && <span className="sound-waves">🔊</span>}
-              </div>
-              <p className="dialogue-text">
-                <RubyText text={line.rubyText} showPinyin={showPinyin} />
-              </p>
-            </button>
-          );
-        })}
+      {/* Single focused dialogue card with switchable speaker tabs + inline replay */}
+      <div className="story-dialogue-single">
+        <div className="dialogue-single-header">
+          <div className="speaker-switch-tabs" role="tablist" aria-label="切换本页对话">
+            {page.lines.map((line, idx) => {
+              const isActive = idx === activeLineIdx;
+              const isLinePlaying = playingKey === line.id;
+              return (
+                <button
+                  key={line.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`speaker-switch-tab ${speakerClass(line.speaker)} ${isActive ? 'active' : ''}`}
+                  onClick={() => {
+                    sfx.playTap();
+                    setActiveLineIdx(idx);
+                    audioManager.playClip(line.audio, line.id, stripRuby(line.rubyText));
+                  }}
+                >
+                  <span>{CIRCLED_NUMS[idx] ?? idx + 1}</span>
+                  <span>{line.speakerLabel}</span>
+                  {isLinePlaying && <span className="sound-waves">🔊</span>}
+                </button>
+              );
+            })}
+          </div>
 
-        <div className="story-controls-bar">
           <button
             type="button"
-            className="mini-replay-btn big"
+            className="mini-replay-btn compact-replay"
             onClick={() => playPageAudio(page)}
+            aria-label="重听本页"
           >
-            <Volume2 size={18} />
-            <span>重听本页</span>
+            <Volume2 size={15} />
+            <span>重听</span>
           </button>
-
-          <div className="story-dots" aria-label={`第${pageIdx + 1}页，共${pages.length}页`}>
-            {pages.map((p, i) => (
-              <button
-                key={p.id}
-                type="button"
-                className={`story-dot ${i === pageIdx ? 'active' : ''}`}
-                onClick={() => {
-                  sfx.playTap();
-                  setPageIdx(i);
-                }}
-                aria-label={`跳到第${i + 1}页`}
-              />
-            ))}
-          </div>
         </div>
-      </div>
 
-      <div className="bottom-nav-row">
         <button
           type="button"
-          className="secondary-pill-btn"
+          className="dialogue-single-body"
+          onClick={() => {
+            audioManager.playClip(
+              currentLine.audio,
+              currentLine.id,
+              stripRuby(currentLine.rubyText)
+            );
+          }}
+        >
+          <p className="dialogue-text single">
+            <RubyText text={currentLine.rubyText} showPinyin={showPinyin} />
+          </p>
+          {isCurrentPlaying && <span className="playing-indicator" aria-hidden="true" />}
+        </button>
+      </div>
+
+      <div className="bottom-nav-row story-nav">
+        <button
+          type="button"
+          className="secondary-pill-btn story-prev-btn"
           onClick={handlePrev}
           disabled={pageIdx === 0}
         >
-          <ChevronLeft size={20} /> 上一页
+          <ChevronLeft size={19} /> 上一页
         </button>
-        <button type="button" className="primary-pill-btn" onClick={handleNext}>
+
+        <div className="story-dots compact" aria-label={`第${pageIdx + 1}页，共${pages.length}页`}>
+          {pages.map((p, i) => (
+            <button
+              key={p.id}
+              type="button"
+              className={`story-dot ${i === pageIdx ? 'active' : ''}`}
+              onClick={() => {
+                sfx.playTap();
+                setPageIdx(i);
+              }}
+              aria-label={`跳到第${i + 1}页`}
+            />
+          ))}
+        </div>
+
+        <button type="button" className="primary-pill-btn story-next-btn" onClick={handleNext}>
           {pageIdx === pages.length - 1 ? nextActLabel : '下一页'}
-          <ChevronRight size={20} />
+          <ChevronRight size={19} />
         </button>
       </div>
     </div>

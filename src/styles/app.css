@@ -51,6 +51,7 @@ button:disabled {
 /* Desktop/Tablet centered mobile storybook frame */
 .viewport-backdrop {
   width: 100%;
+  min-height: 100svh;
   min-height: 100dvh;
   display: flex;
   justify-content: center;
@@ -60,7 +61,9 @@ button:disabled {
 .phone-frame {
   width: 100%;
   max-width: 440px;
+  height: 100svh;
   height: 100dvh;
+  min-height: 0;
   background: var(--cream);
   position: relative;
   overflow: hidden;
@@ -80,23 +83,23 @@ button:disabled {
   }
 }
 
-/* Ruby pinyin typography */
+/* Ruby pinyin typography (compact for mobile portrait) */
 .ruby-wrap {
-  line-height: 2.05;
+  line-height: 1.82;
 }
 
 .ruby-char {
   ruby-position: over;
   ruby-align: center;
-  margin: 0 0.5px;
+  margin: 0 0.2px;
 }
 
 .ruby-char rt {
-  font-size: 0.56em;
+  font-size: 0.52em;
   font-weight: 600;
   color: #7c5838;
-  letter-spacing: 0.01em;
-  line-height: 1.05;
+  letter-spacing: -0.02em;
+  line-height: 1.02;
   transform: translateY(1px);
 }
 
@@ -2699,4 +2702,589 @@ button:disabled {
 .recap-sprite.master {
   height: 108px;
   width: auto;
+}
+
+/* ============ v3 iPhone Viewport Fix: Single-Screen 390x640 Adaptation ============ */
+.map-screen,
+.lesson-shell,
+.lesson-body,
+.story-act,
+.lab-act,
+.quiz-act,
+.recap-act {
+  min-height: 0;
+}
+
+.top-bar {
+  padding: calc(env(safe-area-inset-top, 0px) + 6px) 12px 6px;
+}
+
+.top-bar.compact {
+  padding-bottom: 5px;
+}
+
+.icon-circle-btn {
+  width: 36px;
+  height: 36px;
+}
+
+.pill-toggle {
+  min-width: 36px;
+  height: 36px;
+  font-size: 14px;
+  padding: 0 8px;
+}
+
+.act-tab-bar {
+  padding: 4px 8px;
+  gap: 4px;
+}
+
+.act-tab {
+  min-height: 34px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+
+.lesson-body {
+  padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 8px);
+}
+
+/* StoryAct single focused dialogue card */
+.story-act {
+  gap: 7px;
+}
+
+.story-header-row {
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.story-page-title {
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.story-stage {
+  aspect-ratio: auto;
+  height: clamp(168px, 31dvh, 245px);
+  border-radius: 18px;
+  flex-shrink: 0;
+}
+
+.story-dialogue-single {
+  background: #fffdf8;
+  border: 2.5px solid #e4b55c;
+  border-radius: 18px;
+  padding: 8px 10px 10px;
+  box-shadow: 0 4px 14px rgba(140, 90, 50, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dialogue-single-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.speaker-switch-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.speaker-switch-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #6b543b;
+  background: #f3e7d1;
+  border: 1.5px solid #dfcca8;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.speaker-switch-tab.active {
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 2px 6px rgba(84, 52, 24, 0.18);
+}
+
+.speaker-switch-tab.spk-narrator.active {
+  background: #8c7051;
+}
+.speaker-switch-tab.spk-lele.active {
+  background: #e2644c;
+}
+.speaker-switch-tab.spk-duoduo.active {
+  background: #d95d89;
+}
+.speaker-switch-tab.spk-brahma.active {
+  background: #cc7a19;
+}
+.speaker-switch-tab.spk-gauss.active {
+  background: #3b7a57;
+}
+
+.mini-replay-btn.compact-replay {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.dialogue-single-body {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  padding: 4px 2px 2px;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+}
+
+.dialogue-text.single {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  width: 100%;
+}
+
+.bottom-nav-row.story-nav {
+  gap: 6px;
+  padding-top: 6px;
+  flex-shrink: 0;
+}
+
+.story-prev-btn {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  flex-shrink: 0;
+}
+
+.story-next-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14.5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.story-dots.compact {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.story-dots.compact .story-dot {
+  width: 7px;
+  height: 7px;
+}
+
+.story-dots.compact .story-dot.active {
+  width: 16px;
+}
+
+/* Responsive basket SVG inside Zero lab */
+.basket-tap-zone svg {
+  width: auto;
+  height: auto;
+  max-height: 128px;
+}
+
+/* Compact layout rules for short mobile browser viewports (e.g. iPhone Safari ~390x640) */
+@media (max-height: 700px) {
+  /* LoginGate */
+  .login-content {
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    gap: 6px;
+  }
+
+  .series-pill {
+    font-size: 12px;
+    padding: 3px 11px;
+  }
+
+  .login-title {
+    font-size: 24px;
+    margin: 4px 0 2px;
+  }
+
+  .login-subtitle {
+    font-size: 12px;
+  }
+
+  .login-duo-sprites {
+    margin-bottom: -10px;
+  }
+
+  .login-hero-sprite {
+    height: 86px;
+  }
+
+  .login-hero-sprite.duoduo {
+    height: 84px;
+  }
+
+  .login-duo-row .gate-display-card {
+    padding: 12px 10px 8px;
+    border-radius: 18px;
+  }
+
+  .gate-label {
+    font-size: 12px;
+    margin-bottom: 5px;
+  }
+
+  .gate-slot {
+    width: 44px;
+    height: 46px;
+    font-size: 24px;
+  }
+
+  .gate-hint,
+  .gate-error {
+    margin-top: 5px;
+    font-size: 11px;
+  }
+
+  .keypad-card {
+    padding: 10px;
+    border-radius: 20px;
+  }
+
+  .keypad-grid {
+    gap: 7px;
+  }
+
+  .keypad-btn {
+    height: 44px;
+    font-size: 21px;
+    border-radius: 13px;
+  }
+
+  /* Lesson headers & StoryAct */
+  .story-act {
+    gap: 6px;
+  }
+
+  .story-stage {
+    height: clamp(160px, 31dvh, 210px);
+  }
+
+  .dialogue-text.single {
+    font-size: 14.5px;
+  }
+
+  .dialogue-single-body {
+    min-height: 54px;
+  }
+
+  .story-prev-btn,
+  .story-next-btn {
+    min-height: 42px;
+  }
+
+  /* Shared Lab & Coach Card */
+  .act-progress-row {
+    margin-bottom: 5px;
+  }
+
+  .lab-round-title {
+    font-size: 13.5px;
+  }
+
+  .coach-card {
+    padding: 6px 8px;
+    margin-bottom: 6px;
+    border-radius: 14px;
+    gap: 6px;
+  }
+
+  .coach-avatar {
+    width: 46px;
+  }
+
+  .coach-text {
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .coach-text .ruby-wrap {
+    line-height: 1.68;
+  }
+
+  /* ZeroPlaygroundAct */
+  .zero-stage-card {
+    padding: 10px 10px;
+    gap: 8px;
+    border-radius: 18px;
+  }
+
+  .zero-counter-pill {
+    padding: 4px 12px;
+    font-size: 14px;
+  }
+
+  .zero-counter-pill strong {
+    font-size: 22px;
+  }
+
+  .basket-tap-zone {
+    padding: 6px 18px;
+  }
+
+  .basket-tap-zone svg {
+    max-height: 98px;
+  }
+
+  .cd-step {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+
+  .place-fruits-row {
+    min-height: 36px;
+  }
+
+  .digit-card {
+    width: 54px;
+    height: 62px;
+    font-size: 32px;
+    border-radius: 14px;
+  }
+
+  .digit-drop-slot {
+    width: 58px;
+    height: 62px;
+    font-size: 12px;
+    white-space: nowrap;
+    border-radius: 14px;
+  }
+
+  .placed-zero {
+    font-size: 32px;
+  }
+
+  .place-result-pill {
+    min-width: 56px;
+    height: 52px;
+    font-size: 26px;
+  }
+
+  .lab-tip-banner {
+    margin-top: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  /* TenFrameBoard PlaygroundAct */
+  .tenframe-wrap {
+    gap: 6px;
+  }
+
+  .wooden-crate,
+  .apple-tray {
+    padding: 6px;
+    border-radius: 14px;
+  }
+
+  .crate-grid {
+    gap: 3px;
+  }
+
+  .crate-slot {
+    border-radius: 8px;
+  }
+
+  .crate-slot svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .tray-apple-btn svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .bond-card {
+    padding: 7px 10px;
+    border-radius: 14px;
+  }
+
+  .bond-num.big {
+    font-size: 22px;
+  }
+
+  .bond-lines {
+    height: 18px;
+  }
+
+  .bond-chip {
+    min-width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+
+  .bond-result {
+    min-width: 36px;
+    height: 32px;
+    font-size: 20px;
+  }
+
+  .bond-summary-pills {
+    margin-top: 5px;
+    font-size: 12px;
+  }
+
+  .bottom-nav-row {
+    padding-top: 6px;
+    gap: 8px;
+  }
+
+  .bottom-nav-row .primary-pill-btn,
+  .bottom-nav-row .secondary-pill-btn {
+    min-height: 42px;
+    font-size: 14px;
+    padding: 7px 14px;
+  }
+
+  /* QuizAct */
+  .quiz-card {
+    padding: 9px 10px;
+    gap: 7px;
+    border-radius: 18px;
+  }
+
+  .quiz-question {
+    font-size: 15.5px;
+  }
+
+  .quiz-question .ruby-wrap {
+    line-height: 1.72;
+  }
+
+  .quiz-mini-stage {
+    padding: 8px 8px;
+    border-radius: 14px;
+  }
+
+  .mini-basket-box svg {
+    max-height: 58px;
+  }
+
+  .choice-btn {
+    min-height: 46px;
+    padding: 6px 8px;
+    border-radius: 13px;
+  }
+
+  .choice-main {
+    font-size: 18px;
+  }
+
+  .quiz-feedback-row {
+    padding: 6px 8px;
+  }
+
+  .feedback-avatar {
+    width: 36px;
+  }
+
+  .feedback-text {
+    font-size: 13px;
+  }
+
+  .explain-link-btn {
+    min-height: 38px;
+    padding: 5px 12px;
+    font-size: 13px;
+  }
+
+  /* RecapAct */
+  .recap-act {
+    gap: 7px;
+  }
+
+  .recap-banner {
+    padding: 8px 10px 8px;
+    border-radius: 18px;
+  }
+
+  .recap-sprite.duo {
+    height: 70px;
+  }
+
+  .recap-sprite.duo.duoduo {
+    height: 68px;
+    margin-left: -18px;
+  }
+
+  .recap-sprite.master {
+    height: 80px;
+  }
+
+  .recap-medal-wrap {
+    margin-bottom: 4px;
+  }
+
+  .recap-medal-wrap svg {
+    width: 78px;
+    height: 78px;
+  }
+
+  .recap-title-card {
+    padding: 7px 9px;
+    border-radius: 14px;
+  }
+
+  .recap-title-card h2 {
+    font-size: 16px;
+    margin: 3px 0 2px;
+  }
+
+  .recap-title-card p {
+    font-size: 11.5px;
+    margin: 0 0 4px;
+  }
+
+  .song-card {
+    padding: 8px 10px;
+    gap: 4px;
+    border-radius: 16px;
+  }
+
+  .song-header h3 {
+    font-size: 15px;
+  }
+
+  .song-lines {
+    gap: 3px;
+  }
+
+  .song-line {
+    font-size: 12.5px;
+    padding: 2px 6px;
+  }
+
+  .song-line .ruby-wrap {
+    line-height: 1.56;
+  }
 }
